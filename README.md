@@ -11,4 +11,6 @@ An interactive HTML compliance checker. It walks individuals and organizations t
 - Final assessment: Cleared / Cleared with conditions / Grounded, with unmet requirements, fixes and a roadmap
 - Ready-made demo profiles and print-to-PDF report
 
+**Demo video (1:58):** https://anas-salameh.github.io/drone-compliance-jordan/demo.mp4
+
 PSUT · Technology Governance & Management · HW8 · Anas Salameh (20268026). Educational tool, not legal advice.
