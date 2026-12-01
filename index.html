@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jordan Drone Compliance Checker · CARC Instructions 2025</title>
+<meta name="description" content="Interactive pre-flight compliance checker for drone operators in Jordan, built on the CARC Instructions for Unmanned Aircraft (2025).">
+<style>
+:root{
+  --bg:#060b18;--bg2:#0b1430;--card:#0f1a38;--card2:#132147;--line:#22335f;
+  --tx:#e8eefc;--mut:#8ea0c8;--cy:#38e1ff;--cy2:#1aa8ff;--gr:#2ee59d;--am:#ffb547;--rd:#ff5470;--vi:#a78bfa;
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:
+  radial-gradient(900px 500px at 85% -10%,rgba(56,225,255,.13),transparent 60%),
+  radial-gradient(700px 500px at -10% 30%,rgba(167,139,250,.10),transparent 60%),
+  linear-gradient(rgba(56,225,255,.035) 1px,transparent 1px) 0 0/40px 40px,
+  linear-gradient(90deg,rgba(56,225,255,.035) 1px,transparent 1px) 0 0/40px 40px;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:18px 22px 60px}
+a{color:var(--cy)}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+/* header */
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2px}
+.logo svg{width:44px;height:44px}
+.logo small{display:block;font-weight:500;color:var(--mut);font-size:12.5px;letter-spacing:.3px}
+.hspace{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:600;font-size:14px;transition:.2s}
+.btn:hover{border-color:var(--cy);transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(135deg,var(--cy),var(--cy2));color:#04122a;border:0;box-shadow:0 8px 30px rgba(56,225,255,.3)}
+.btn.pri:hover{box-shadow:0 10px 40px rgba(56,225,255,.5)}
+.btn.big{padding:15px 26px;font-size:16.5px;border-radius:14px}
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;margin:34px 0 10px}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--cy);background:rgba(56,225,255,.08);border:1px solid rgba(56,225,255,.25);padding:6px 12px;border-radius:30px}
+.tag i{width:7px;height:7px;border-radius:50%;background:var(--gr);box-shadow:0 0 10px var(--gr);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+h1{font-size:clamp(32px,4.6vw,54px);line-height:1.05;margin:16px 0 14px;font-weight:850;letter-spacing:-1px}
+h1 span{background:linear-gradient(90deg,var(--cy),var(--vi));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);font-size:17px;max-width:560px}
+.stats{display:flex;gap:12px;margin:22px 0 26px;flex-wrap:wrap}
+.stat{background:rgba(15,26,56,.7);border:1px solid var(--line);border-radius:14px;padding:10px 16px}
+.stat b{font-size:22px;display:block;color:var(--cy)}
+.stat span{font-size:12.5px;color:var(--mut)}
+.sky{position:relative;height:340px;border-radius:24px;border:1px solid var(--line);background:linear-gradient(180deg,#0c1a44 0%,#14275e 55%,#1e2f63 100%);overflow:hidden}
+.sky .sun{position:absolute;right:18%;top:22%;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,#ffd27a,#ff9b4a 60%,transparent 70%);filter:blur(1px);opacity:.85}
+.sky svg.city{position:absolute;bottom:0;left:0;width:100%;height:120px}
+.drone{position:absolute;left:12%;top:28%;width:190px;animation:fly 7s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translate(0,0) rotate(-2deg)}25%{transform:translate(60px,-18px) rotate(2deg)}50%{transform:translate(130px,10px) rotate(-1deg)}75%{transform:translate(50px,22px) rotate(3deg)}}
+.prop{transform-origin:center;animation:spin .12s linear infinite}
+@keyframes spin{50%{transform:scaleX(.15)}}
+.beam{position:absolute;left:calc(12% + 70px);top:calc(28% + 70px);width:50px;height:150px;background:linear-gradient(180deg,rgba(56,225,255,.35),transparent);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);animation:fly 7s ease-in-out infinite;filter:blur(2px)}
+.hud{position:absolute;left:14px;top:14px;font:600 11.5px/1.6 ui-monospace,Consolas,monospace;color:var(--cy);opacity:.9}
+.hud2{position:absolute;right:14px;bottom:130px;font:600 11.5px/1.6 ui-monospace,Consolas,monospace;color:var(--gr);text-align:right}
+/* profiles */
+.profiles{margin:30px 0 8px}
+.profiles h3{font-size:14px;color:var(--mut);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:12px}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pcard{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;transition:.2s}
+.pcard:hover{border-color:var(--cy);transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.pcard .em{font-size:26px}
+.pcard b{display:block;margin:6px 0 2px;font-size:15px}
+.pcard span{font-size:12.8px;color:var(--mut)}
+/* app layout */
+#app{display:none;grid-template-columns:250px 1fr 270px;gap:18px;margin-top:26px}
+.panel{background:rgba(15,26,56,.85);border:1px solid var(--line);border-radius:var(--r);padding:18px;backdrop-filter:blur(6px)}
+.steps{list-style:none;position:relative}
+.steps li{display:flex;gap:12px;align-items:center;padding:9px 6px;border-radius:10px;font-size:14px;color:var(--mut);cursor:default}
+.steps li .dot{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:1.5px solid var(--line);background:var(--bg2)}
+.steps li.done{color:var(--tx)}
+.steps li.done .dot{background:rgba(46,229,157,.15);border-color:var(--gr);color:var(--gr)}
+.steps li.cur{color:var(--tx);background:rgba(56,225,255,.08)}
+.steps li.cur .dot{border-color:var(--cy);color:var(--cy);box-shadow:0 0 0 4px rgba(56,225,255,.12)}
+.steps li.skip{opacity:.35;text-decoration:line-through}
+.alt{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:12px;color:var(--mut)}
+.alt .bar{height:8px;border-radius:8px;background:var(--bg2);margin-top:8px;overflow:hidden}
+.alt .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy2),var(--cy));transition:width .5s}
+/* question */
+.qcard{min-height:470px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.qhead{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+.qhead .sec{color:var(--cy)}
+.qtitle{font-size:clamp(21px,2.3vw,27px);font-weight:750;margin:12px 0 8px;line-height:1.25}
+.qhelp{color:var(--mut);font-size:15px;margin-bottom:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.art{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;padding:5px 11px;border-radius:30px;background:rgba(167,139,250,.12);color:#c9b8ff;border:1px solid rgba(167,139,250,.35);transition:.2s}
+.art:hover{background:rgba(167,139,250,.25)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;padding:15px 18px;border-radius:14px;background:var(--card2);border:1.5px solid var(--line);font-size:15.5px;font-weight:550;transition:.15s}
+.opt:hover{border-color:var(--cy);background:#172a5a}
+.opt .ic{font-size:22px;width:30px;text-align:center}
+.opt small{display:block;color:var(--mut);font-weight:450;font-size:13px}
+.opt.sel{border-color:var(--cy);background:rgba(56,225,255,.12);box-shadow:0 0 0 3px rgba(56,225,255,.12)}
+.opt.multi .box{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;flex:0 0 22px}
+.opt.multi.sel .box{background:var(--cy);border-color:var(--cy);color:#04122a}
+.mgrid{grid-template-columns:1fr 1fr}
+.mgrid .opt{padding:11px 14px;font-size:14px}
+.qnav{display:flex;gap:10px;margin-top:auto;padding-top:20px}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* radar */
+.radar{position:relative;width:170px;height:170px;margin:4px auto 14px;border-radius:50%;background:radial-gradient(circle,rgba(56,225,255,.06) 0 30%,transparent 31%),repeating-radial-gradient(circle,transparent 0 27px,rgba(56,225,255,.18) 28px 29px);border:1.5px solid rgba(56,225,255,.35);overflow:hidden}
+.radar:after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(56,225,255,.45),transparent 70deg);animation:sweep 3s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.radar .score{position:absolute;inset:0;display:grid;place-items:center;z-index:2;text-align:center}
+.radar .score b{font-size:38px;line-height:1}
+.radar .score span{font-size:11px;color:var(--mut);display:block;letter-spacing:1px}
+.blip{position:absolute;width:8px;height:8px;border-radius:50%;z-index:1}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.counts div{background:var(--bg2);border-radius:12px;padding:8px 4px;border:1px solid var(--line)}
+.counts b{display:block;font-size:20px}
+.counts span{font-size:11px;color:var(--mut)}
+.feed{margin-top:14px;font-size:12.5px;max-height:220px;overflow:auto}
+.feed div{padding:6px 0;border-bottom:1px dashed var(--line);display:flex;gap:8px}
+.feed div:first-child{animation:fade .4s}
+/* result */
+#result{display:none;margin-top:26px}
+.pass{display:grid;grid-template-columns:1fr 260px;border-radius:24px;overflow:hidden;border:1px solid var(--line);background:var(--card);position:relative}
+.pass .main{padding:26px 30px;position:relative}
+.pass .stub{padding:26px 22px;background:var(--card2);border-left:2px dashed var(--line);position:relative}
+.pass .stub:before,.pass .stub:after{content:"";position:absolute;left:-14px;width:26px;height:26px;border-radius:50%;background:var(--bg)}
+.pass .stub:before{top:-13px}.pass .stub:after{bottom:-13px}
+.ptop{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mut);letter-spacing:1.4px;text-transform:uppercase;font-weight:700}
+.pstatus{padding-right:240px;font-size:clamp(34px,4.4vw,54px);font-weight:900;letter-spacing:-1px;margin:10px 0 4px;line-height:1}
+.psub{color:var(--mut);font-size:16px;max-width:620px}
+.pfields{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.pfields div span{display:block;font-size:11px;color:var(--mut);letter-spacing:1.2px;text-transform:uppercase}
+.pfields div b{font-size:15px}
+.stamp{position:absolute;right:28px;top:62px;border:4px solid currentColor;border-radius:12px;padding:8px 16px;font-weight:900;font-size:24px;letter-spacing:3px;transform:rotate(-12deg);opacity:0;animation:stamp .5s .4s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stamp{from{opacity:0;transform:rotate(-12deg) scale(2.2)}to{opacity:.9;transform:rotate(-12deg) scale(1)}}
+.ring{width:150px;height:150px;margin:6px auto 12px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:36px}
+.barcode{height:44px;margin-top:14px;background:repeating-linear-gradient(90deg,var(--tx) 0 2px,transparent 2px 4px,var(--tx) 4px 5px,transparent 5px 9px,var(--tx) 9px 12px,transparent 12px 14px);opacity:.75;border-radius:3px}
+.rgrid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin-top:18px}
+.rsec h3{font-size:18px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.item{display:flex;gap:14px;padding:14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);margin-bottom:10px;border-left:4px solid var(--line)}
+.item.critical{border-left-color:var(--rd)}.item.major{border-left-color:var(--am)}.item.minor{border-left-color:var(--cy)}.item.pending{border-left-color:var(--vi)}
+.item .t{font-weight:700;font-size:15px}
+.item .f{font-size:13.5px;color:var(--mut);margin-top:3px}
+.item .f b{color:var(--tx)}
+.sev{font-size:10.5px;font-weight:800;letter-spacing:1px;padding:2px 8px;border-radius:20px;text-transform:uppercase;margin-left:6px;vertical-align:middle}
+.sev.critical{background:rgba(255,84,112,.15);color:var(--rd)}.sev.major{background:rgba(255,181,71,.15);color:var(--am)}.sev.minor{background:rgba(56,225,255,.15);color:var(--cy)}.sev.pending{background:rgba(167,139,250,.15);color:#c9b8ff}
+.road{list-style:none;counter-reset:r}
+.road li{counter-increment:r;position:relative;padding:0 0 16px 40px;font-size:14px}
+.road li:before{content:counter(r);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--cy);color:#04122a;font-weight:800;display:grid;place-items:center;font-size:13px}
+.road li:after{content:"";position:absolute;left:12.5px;top:28px;bottom:2px;width:1.5px;background:var(--line)}
+.road li:last-child:after{display:none}
+.road li span{color:var(--mut);font-size:12.5px;display:block}
+.met{font-size:13.5px;color:var(--mut)}
+.met div{padding:7px 0;border-bottom:1px dashed var(--line)}
+.met div b{color:var(--gr)}
+details summary{cursor:pointer;color:var(--cy);font-weight:600;font-size:14px;margin:8px 0}
+.ractions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+/* drawer */
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(480px,94vw);background:#0b1430;border-left:1px solid var(--line);z-index:50;transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);padding:24px;overflow:auto;box-shadow:-20px 0 60px rgba(0,0,0,.5)}
+#drawer.open{transform:none}
+#drawer h2{font-size:22px;margin:6px 0 10px}
+#drawer .en{font-size:15px;color:#cdd8f3}
+#drawer .en li{margin:6px 0 6px 18px}
+#drawer .ar{direction:rtl;text-align:right;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;font-size:15.5px;margin-top:16px;padding:14px;background:var(--card2);border-radius:12px;border:1px solid var(--line);line-height:1.9}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40;display:none}
+footer{margin-top:40px;color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);padding-top:16px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--card2);border:1px solid var(--cy);padding:12px 20px;border-radius:12px;z-index:60;transition:.35s;font-weight:600}
+.toast.show{transform:translateX(-50%)}
+@media(max-width:1050px){.pstatus{padding-right:0}.stamp{position:static;display:inline-block;margin-top:12px}#app{grid-template-columns:1fr}.side,.live{display:none}.hero{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr 1fr}.pass,.rgrid{grid-template-columns:1fr}.pass .stub{border-left:0;border-top:2px dashed var(--line)}.mgrid{grid-template-columns:1fr}}
+@media print{
+  body{background:#fff;color:#000}body:before{display:none}
+  header .btn,.hero,.profiles,#app,.ractions,footer .nop,#drawer,#scrim{display:none!important}
+  #result{display:block!important}
+  .pass,.item,.panel{background:#fff!important;color:#000;border-color:#bbb}
+  .pass .stub{background:#f4f6fb!important}.psub,.item .f,.met{color:#333}
+  .stamp{opacity:.9;animation:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 48 48" fill="none"><rect x="4" y="4" width="40" height="40" rx="12" fill="url(#lg)"/><path d="M14 24h20M24 18v12" stroke="#04122a" stroke-width="3" stroke-linecap="round"/><circle cx="14" cy="16" r="4" stroke="#04122a" stroke-width="2.5"/><circle cx="34" cy="16" r="4" stroke="#04122a" stroke-width="2.5"/><circle cx="14" cy="32" r="4" stroke="#04122a" stroke-width="2.5"/><circle cx="34" cy="32" r="4" stroke="#04122a" stroke-width="2.5"/><defs><linearGradient id="lg" x1="0" y1="0" x2="48" y2="48"><stop stop-color="#38e1ff"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs></svg>
+    <div>SkyCheck Jordan<small>Drone Compliance Checker · CARC Instructions 2025</small></div>
+  </div>
+  <div class="hspace"></div>
+  <button class="btn" onclick="openArt('all')">📜 The 13 articles</button>
+  <button class="btn" id="homeBtn" onclick="goHome()">🏠 Start over</button>
+</header>
+
+<section class="hero" id="hero">
+  <div>
+    <span class="tag"><i></i> Pre-flight regulatory check</span>
+    <h1>Can you legally fly a drone <span>in Jordan?</span></h1>
+    <p class="lead">Answer a few questions. SkyCheck follows the logic of the <b>Civil Aviation Regulatory Commission (CARC)</b> Instructions for Unmanned Aircraft, flags every unmet requirement with its article, and gives you a roadmap to get cleared.</p>
+    <div class="stats">
+      <div class="stat"><b>13</b><span>articles analysed</span></div>
+      <div class="stat"><b>30+</b><span>conditional checks</span></div>
+      <div class="stat"><b>4</b><span>applicant paths</span></div>
+      <div class="stat"><b>~3 min</b><span>to your verdict</span></div>
+    </div>
+    <button class="btn pri big" onclick="start()">🚀 Start pre-flight check</button>
+  </div>
+  <div class="sky">
+    <div class="sun"></div>
+    <div class="beam"></div>
+    <svg class="drone" viewBox="0 0 200 110">
+      <g fill="#38e1ff"><rect class="prop" x="8" y="10" width="54" height="5" rx="2.5"/><rect class="prop" x="138" y="10" width="54" height="5" rx="2.5"/></g>
+      <rect x="32" y="14" width="6" height="14" fill="#9fb3e6"/><rect x="162" y="14" width="6" height="14" fill="#9fb3e6"/>
+      <path d="M35 28 L80 46 M165 28 L120 46" stroke="#9fb3e6" stroke-width="6" stroke-linecap="round"/>
+      <rect x="72" y="38" width="56" height="26" rx="10" fill="#e8eefc"/>
+      <rect x="84" y="44" width="32" height="8" rx="4" fill="#0b1430"/>
+      <circle cx="100" cy="72" r="9" fill="#0b1430" stroke="#e8eefc" stroke-width="3"/><circle cx="100" cy="72" r="3" fill="#38e1ff"/>
+      <circle cx="78" cy="51" r="2.5" fill="#2ee59d"><animate attributeName="opacity" values="1;.2;1" dur="1s" repeatCount="indefinite"/></circle>
+      <circle cx="122" cy="51" r="2.5" fill="#ff5470"><animate attributeName="opacity" values=".2;1;.2" dur="1s" repeatCount="indefinite"/></circle>
+      <path d="M80 64 L72 82 M120 64 L128 82" stroke="#9fb3e6" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div class="hud">REMOTE ID · ON<br>GEOFENCE · ACTIVE<br>UTM LINK · ✓</div>
+    <div class="hud2">ALT 92 m<br>AMMAN · 31.95°N 35.91°E</div>
+    <svg class="city" viewBox="0 0 600 120" preserveAspectRatio="none">
+      <path fill="#0a1433" d="M0 120 V80 h30 v-20 h20 v20 h25 v-35 h18 v35 h20 V55 h12 v-12 h10 v12 h12 v37 h30 V48 h22 v42 h18 V70 h26 v-25 l12 -14 l12 14 v25 h20 V58 h30 v32 h20 V40 h8 v-10 h8 v10 h8 v50 h24 V66 h30 v24 h22 V52 h26 v38 h20 V74 h36 v-16 h16 v16 h30 v46z"/>
+      <g fill="#ffd27a" opacity=".55"><rect x="60" y="62" width="4" height="4"/><rect x="200" y="58" width="4" height="4"/><rect x="330" y="50" width="3" height="3"/><rect x="452" y="62" width="4" height="4"/><rect x="520" y="80" width="4" height="4"/><rect x="128" y="74" width="3" height="3"/></g>
+    </svg>
+  </div>
+</section>
+
+<section class="profiles" id="profiles">
+  <h3>⚡ Or try a ready-made profile</h3>
+  <div class="pgrid">
+    <button class="pcard" onclick="preset('studio')"><div class="em">🎬</div><b>Amman film studio</b><span>Licensed company doing film & ad shoots</span></button>
+    <button class="pcard" onclick="preset('delivery')"><div class="em">📦</div><b>Delivery start-up</b><span>New company, importing drones for parcels</span></button>
+    <button class="pcard" onclick="preset('hobby')"><div class="em">🧑‍💻</div><b>Hobbyist with a DJI</b><span>An individual flying for fun</span></button>
+    <button class="pcard" onclick="preset('foreign')"><div class="em">🌍</div><b>Foreign film crew</b><span>Bringing a drone in temporarily to shoot Wadi Rum</span></button>
+  </div>
+</section>
+
+<section id="app">
+  <aside class="panel side">
+    <div style="font-size:12.5px;color:var(--mut);letter-spacing:1.2px;text-transform:uppercase;font-weight:700;margin-bottom:10px">Flight plan</div>
+    <ul class="steps" id="steps"></ul>
+    <div class="alt">Climb to clearance <b id="pct" style="float:right;color:var(--cy)">0%</b><div class="bar"><i id="bar"></i></div></div>
+  </aside>
+  <main class="panel qcard" id="qcard"></main>
+  <aside class="panel live">
+    <div style="font-size:12.5px;color:var(--mut);letter-spacing:1.2px;text-transform:uppercase;font-weight:700;margin-bottom:8px">Live compliance radar</div>
+    <div class="radar" id="radar"><div class="score"><div><b id="lscore">—</b><span>READINESS</span></div></div></div>
+    <div class="counts"><div><b id="cMet" style="color:var(--gr)">0</b><span>Met</span></div><div><b id="cUn" style="color:var(--rd)">0</b><span>Unmet</span></div><div><b id="cPe" style="color:var(--vi)">0</b><span>Pending</span></div></div>
+    <div class="feed" id="feed"></div>
+  </aside>
+</section>
+
+<section id="result"></section>
+
+<footer>
+  <div>Source: CARC — <a href="https://carc.gov.jo/sites/default/files/2025-03/altlymat-alkhast-baltayrat-almsyrt-lsnt-2025_1.pdf" target="_blank" rel="noopener">التعليمات الخاصة بالطائرات المسيرة لسنة 2025</a>, issued under Civil Aviation Law No. 41 of 2007 (<a href="https://carc.gov.jo/en/rules/21" target="_blank" rel="noopener">carc.gov.jo › Instructions</a>). Article 1 of the published file names them the "2024" instructions, effective 21 Aug 2024.</div>
+  <div class="nop">Educational tool for PSUT · Technology Governance & Management · Not legal advice — confirm with CARC before operating.</div>
+</footer>
+</div>
+
+<div id="scrim" onclick="closeArt()"></div>
+<aside id="drawer"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ ARTICLES (summarised from the CARC instructions) ============ */
+const ART={
+ 1:{t:"Title & entry into force",en:["Named the Instructions for Unmanned Aircraft.","Issued under the Civil Aviation Law No. 41 of 2007; in force from 21 August 2024."],ar:"تُسمّى هذه التعليمات «التعليمات الخاصة بالطائرات المسيّرة» ويُعمل بها اعتباراً من 21/8/2024، صادرة استناداً لقانون الطيران المدني رقم (41) لسنة 2007 وتعديلاته."},
+ 2:{t:"Definitions",en:["Licence applicant: a company or establishment registered with the Ministry of Industry and Trade.","Unmanned aircraft: an aircraft that carries no pilot on board.","UTM: the Unmanned Traffic Management system."],ar:"طالب الترخيص: شركة أو مؤسسة مسجلة لدى وزارة الصناعة والتجارة. الطائرة المسيّرة: الطائرة التي لا تحمل على متنها طياراً. نظام إدارة المجال الجوي للطائرات المسيّرة (UTM)."},
+ 3:{t:"The special committee",en:["Chaired by the Director of Civil Aviation Security & Facilitation, with members from the Ministry of Interior, the Jordan Armed Forces (Military Security, Military Intelligence, Drones Directorate, Military Judiciary), the Royal Jordanian Air Force, the General Intelligence Department, the Public Security Directorate, Jordan Customs and CARC.","Reviews requirements and technical specifications, studies the purposes of operation, and sets transport and storage conditions. Meets at least once a month."],ar:"تُشكَّل لجنة خاصة برئاسة مدير مديرية أمن وتسهيلات الطيران المدني وعضوية مندوبين عن وزارة الداخلية والقوات المسلحة وسلاح الجو الملكي والمخابرات العامة والأمن العام والجمارك والهيئة؛ تدرس المواصفات الفنية والغايات وتضع أسس النقل والتخزين، وتجتمع مرة على الأقل في الشهر."},
+ 4:{t:"Security approvals & permitted purposes",en:["CARC, through the Ministry of Interior, obtains security approvals from the Ministry of Interior, the Jordan Armed Forces, the General Intelligence Department and the Public Security Directorate.","Approvals cover the applicant's staff, everyone who operates or directly handles the drone, and the premises.","Permitted purposes include: filming (film production, advertising, tourism marketing, events), mapping and geographic survey (with the Royal Jordanian Geographic Centre's approval), cleaning buildings, security monitoring, drone operations management, crop monitoring, spraying fertilisers and pesticides, small-parcel delivery, infrastructure inspection, manufacturing, trade, maintenance, training centres, firefighting, air shows, meteorology, environmental protection, recreation and tourism, and any other purpose the committee approves."],ar:"تتولى الهيئة ومن خلال وزارة الداخلية منح مقدم الطلب الموافقات الأمنية من وزارة الداخلية والقوات المسلحة ودائرة المخابرات العامة ومديرية الأمن العام، وتشمل الأشخاص العاملين وكل من يرتبط بتشغيل الطائرة أو التعامل المباشر معها ومقرات العمل، ولغايات منها التصوير والمسح الجغرافي (بموافقة المركز الجغرافي الملكي) والزراعة والتوصيل والتفتيش والتصنيع والتجارة والصيانة والتدريب."},
+ 5:{t:"Licence conditions",en:["(a)(1) Obtain the required security approvals.","(a)(2) Provide a bank guarantee to CARC, or insurance from a national insurer licensed by the Central Bank of Jordan: third-party cover (mandatory), operator & crew cover, hull cover (optional). The policy may not be signed before CARC approves the draft in writing; the final copy must be submitted to CARC.","(a)(2)(b) The Jordanian partner's share follows the Investment Environment Law No. 21 of 2022.","(a)(3) A full-time aviation security manager/supervisor licensed by CARC.","(a)(4) Staff of good conduct, not convicted of a felony or a dishonourable misdemeanour, and meeting the National Civil Aviation Security Programme criteria.","(a)(5) An independent, suitable headquarters, per the technical approvals of JCAR Parts 101 and 102.","(a)(6) A written undertaking to comply with health, administrative, security and environmental legislation and public safety.","(a)(7) Approvals before importing drones, parts or accessories.","(b) The drone category is set before import, with full specification documents.","(c) Every drone fitted with electronic ID and geofencing, or integrated with the UTM approved by the Royal Jordanian Air Force and CARC.","(d) The registration number displayed on each drone.","(e) Renewal between 15 and 30 December each year, with updated information.","(f) CARC issues the licence after the committee's recommendation to the Chairman of the Board."],ar:"تُمنح الرخصة ضمن الشروط: الموافقات الأمنية؛ كفالة مالية عدلية أو تغطية تأمينية (طرف ثالث إلزامي، المشغل والطاقم، جسم الطائرة اختياري) ولا يجوز توقيع الوثيقة إلا بعد موافقة خطية مسبقة من الهيئة؛ مدير/مشرف أمن طيران مرخص ومتفرغ؛ حسن السيرة والسلوك؛ مقر مستقل ومناسب؛ تعهد خطي؛ الموافقات قبل الاستيراد؛ نظام التتبع الإلكتروني (Remote ID و Geofencing) أو الربط مع UTM؛ وضع رقم التسجيل على الطائرة؛ التجديد بين 15–30 كانون الأول من كل سنة."},
+ 6:{t:"Seizure, customs, export & temporary entry",en:["Customs and security agencies seize drone material smuggled in or used in violation, including individual use.","At customs clearance: check the CARC operator licence, the import licence, the certificate of origin and the invoice, and CARC's approval of any parts.","Export or re-export for research or participation abroad follows the committee's conditions.","Temporary entry (e.g. for filming): needs committee approval. At the border the drone is received by a representative of the Military Media Directorate or the Public Security Directorate, kept in designated warehouses, and its exit is supervised after filming ends."],ar:"تقوم الجمارك والأجهزة الأمنية بمصادرة المواد المضبوطة في الحالات المخالفة سواء الاستخدام الفردي أو التجاري. وعند التخليص الجمركي يتم التأكد من رخصة الهيئة للمشغل ورخصة الاستيراد وشهادة المنشأ والفاتورة. ويتم التعامل مع طلبات الإدخال المؤقت بعد موافقة اللجنة واستلامها عبر المعابر من مندوب مديرية الإعلام العسكري أو الأمن العام والاحتفاظ بها في المستودعات المخصصة والإشراف على إعادة إخراجها بعد انتهاء التصوير."},
+ 7:{t:"Suspension or cancellation",en:["The Board may suspend, cancel or withdraw the licence if the licensee: loses any licence condition;","flies outside the specified areas, or exceeds the approved altitude, route, flight times or operating purpose;","breaks the Civil Aviation Law or its regulations;","does not practise the licensed activity for six consecutive months without an accepted excuse;","is subject to a judicial decision, or on the committee's recommendation."],ar:"للمجلس وقف أو إلغاء أو سحب الترخيص في حالات منها: فقدان أي من شروط الترخيص، استخدام الطائرات خارج المناطق المحددة أو تجاوز الارتفاع أو المسار أو مواعيد الطيران أو الغاية التشغيلية، عدم ممارسة النشاط لمدة ستة أشهر متتالية دون عذر مقبول، صدور قرار قضائي، أو بتوصية من اللجنة."},
+ 8:{t:"No changes or sale without approval",en:["No change to the company's commercial register, licence or certificate, and no sale or legal disposal of them, without the President's approval on the committee's recommendation."],ar:"لا يجوز إجراء أي تعديل على السجل التجاري للشركة أو الترخيص أو الشهادة أو بيعها للغير أو القيام بأي تصرف قانوني إلا بموافقة الرئيس المستندة إلى توصية اللجنة."},
+ 9:{t:"Inspection",en:["CARC inspectors and the competent judicial police have unrestricted access to inspect and monitor compliance, including work procedures at sites."],ar:"لمفتش الهيئة والضابطة العدلية المختصة حق الدخول غير المقيد للتفتيش ومراقبة التقيد بأحكام هذه التعليمات."},
+ 10:{t:"Operation, transport & storage",en:["(a) Fill in the flight-missions form approved by the Royal Jordanian Air Force and CARC, until the UTM system is activated; then follow the UTM's terms.","(b) Sign an agreement for, and fly with, a security escort from the Military Media Directorate of the Jordan Armed Forces or the Public Security Directorate during missions; footage is reviewed when sensitive sites are nearby.","(c) Follow the committee's transport and storage conditions.","(d) Follow public-safety conditions."],ar:"يلتزم مقدم الطلب بـ: تعبئة نموذج مهمات الطيران المعتمد لدى سلاح الجو الملكي والهيئة إلى حين تفعيل نظام UTM؛ توقيع اتفاقية والالتزام بالرفقة الأمنية من مديرية الإعلام العسكري أو الأمن العام خلال المهمات ومراجعة التسجيلات في حال وجود أماكن حساسة قريبة؛ الالتزام بشروط النقل والتخزين؛ الالتزام بشروط السلامة العامة."},
+ 11:{t:"Penalties",en:["The Civil Aviation Law, or any other legislation, applies to anyone who breaks the operating, manufacturing or import conditions."],ar:"تُطبَّق أحكام قانون الطيران المدني النافذ أو أي تشريع آخر بحق كل من يخالف شروط التشغيل أو التصنيع أو الاستيراد."},
+ 12:{t:"E-services",en:["CARC accepts applications, grants approvals and collects fees and fines through electronic channels."],ar:"تستخدم الهيئة الوسائل الإلكترونية لقبول الطلبات ومنح الموافقات وقنوات الدفع الإلكتروني لتحصيل الرسوم والغرامات."},
+ 13:{t:"Exemptions",en:["The Jordan Armed Forces, the security agencies, and the schools, institutes and companies they wholly own are exempt.","They still follow the technical and operational rules and air rules for drones in controlled airspace."],ar:"تُستثنى القوات المسلحة الأردنية والأجهزة الأمنية والمدارس والمعاهد والشركات المملوكة لها بالكامل، دون المساس بالتعليمات الفنية والتشغيلية وقواعد الجو ضمن المجال الجوي المراقب."}
+};
+
+/* ============ SECTIONS ============ */
+const SECTIONS=[
+ {id:'who',n:'Who you are'},{id:'purpose',n:'Purpose'},{id:'security',n:'Security & people'},
+ {id:'cover',n:'Financial cover'},{id:'setup',n:'Company set-up'},{id:'aircraft',n:'The aircraft'},
+ {id:'temp',n:'Temporary entry'},{id:'ops',n:'Flight operations'},{id:'keep',n:'Keeping the licence'}
+];
+
+/* option helpers */
+const Y=(lbl='Yes',ic='✅',sub='')=>({v:'yes',l:lbl,ic,s:'met',sub});
+const N=(lbl='No',ic='❌',sub='')=>({v:'no',l:lbl,ic,s:'unmet',sub});
+const P=(lbl='In progress / not sure',ic='⏳',sub='')=>({v:'pend',l:lbl,ic,s:'pending',sub});
+
+const isCo=a=>a.entity==='co'||a.entity==='co_unreg';
+const OPS=['film','ads','tour','events','map','clean','secmon','opsmgmt','crop','spray','deliv','infra','fire','show','met','env','rec'];
+const operating=a=>a.entity==='foreign'||(a.purpose||[]).some(p=>OPS.includes(p));
+
+/* ============ QUESTIONS ============ */
+const Q=[
+ {id:'entity',sec:'who',t:'Who will own and operate the drone?',h:'The instructions license companies, not people. Your answer chooses which path SkyCheck follows.',arts:[2,13,6],
+  opts:[
+   {v:'co',l:'A company or establishment registered in Jordan',sub:'Registered with the Ministry of Industry and Trade',ic:'🏢'},
+   {v:'co_unreg',l:'A company that is not registered yet',sub:'Still being set up',ic:'🏗️'},
+   {v:'ind',l:'Me, as an individual',sub:'Hobby or personal use',ic:'🧑'},
+   {v:'foreign',l:'A foreign crew bringing a drone temporarily',sub:'e.g. a film production',ic:'🌍'},
+   {v:'gov',l:'The Armed Forces, a security agency, or a school, institute or company they wholly own',ic:'🎖️'}]},
+ {id:'foreignOwn',sec:'who',show:isCo,t:'Does the company have non-Jordanian shareholders?',h:'If it does, the Jordanian partner\'s share must follow the Investment Environment Law.',arts:[5],
+  opts:[{v:'no',l:'No, 100% Jordanian-owned',ic:'🇯🇴',s:'na'},{v:'yes',l:'Yes, there are foreign shareholders',ic:'🌐',s:'na'}]},
+ {id:'partner',sec:'who',show:a=>isCo(a)&&a.foreignOwn==='yes',t:'Does the Jordanian partner\'s share meet the Investment Environment Law No. 21 of 2022?',arts:[5],
+  req:{n:'Jordanian partner share per the Investment Environment Law',a:'Art. 5(a)(2)(b)',sev:'major',fix:'Restructure ownership so the Jordanian share meets Law No. 21 of 2022 and its regulations.'},
+  opts:[Y(),P('Not sure'),N()]},
+
+ {id:'purpose',sec:'purpose',multi:true,show:isCo,t:'What will you use drones for?',h:'Pick all that apply. Some purposes add extra questions.',arts:[4],
+  opts:[
+   {v:'film',l:'Film production',ic:'🎬'},{v:'ads',l:'Advertising',ic:'📣'},{v:'tour',l:'Tourism marketing',ic:'🏜️'},{v:'events',l:'Events & weddings',ic:'💍'},
+   {v:'map',l:'Mapping & geographic survey',ic:'🗺️'},{v:'infra',l:'Infrastructure inspection',ic:'🏗️'},{v:'crop',l:'Crop monitoring',ic:'🌾'},{v:'spray',l:'Spraying fertilisers & pesticides',ic:'💧'},
+   {v:'deliv',l:'Small-parcel delivery',ic:'📦'},{v:'secmon',l:'Security monitoring',ic:'🛡️'},{v:'clean',l:'Cleaning buildings',ic:'🧽'},{v:'fire',l:'Firefighting',ic:'🔥'},
+   {v:'show',l:'Air shows',ic:'✨'},{v:'met',l:'Meteorology',ic:'🌦️'},{v:'env',l:'Environmental protection',ic:'🌱'},{v:'rec',l:'Recreation & tourism',ic:'🎡'},
+   {v:'mfg',l:'Manufacturing drones or parts',ic:'🏭'},{v:'trade',l:'Trading drones or parts',ic:'🛒'},{v:'maint',l:'Maintenance',ic:'🔧'},{v:'train',l:'Training centre',ic:'🎓'},
+   {v:'other',l:'Something not on this list',ic:'❓'}]},
+ {id:'rjgc',sec:'purpose',show:a=>isCo(a)&&(a.purpose||[]).includes('map'),t:'Do you have the Royal Jordanian Geographic Centre\'s approval for mapping?',arts:[4],
+  req:{n:'Royal Jordanian Geographic Centre approval for mapping',a:'Art. 4(b)(2)(a)(5)',sev:'critical',fix:'Get the Royal Jordanian Geographic Centre\'s approval before any mapping or survey flight.'},opts:[Y(),P('Applied, waiting'),N()]},
+
+ {id:'secappr',sec:'security',show:isCo,t:'Have you received security approvals for your staff and premises?',h:'CARC requests them through the Ministry of Interior, from the Ministry of Interior, the Jordan Armed Forces, the General Intelligence Department and the Public Security Directorate.',arts:[4,5],
+  req:{n:'Security approvals for staff, operators and premises',a:'Art. 4(a)-(b), 5(a)(1)',sev:'critical',fix:'Apply through CARC; the Ministry of Interior collects approvals from the Armed Forces, the General Intelligence Department and the Public Security Directorate.'},
+  opts:[Y('Yes, all approvals received'),P('Applied, waiting'),N('Not yet')]},
+ {id:'secmgr',sec:'security',show:isCo,t:'Do you have a full-time aviation security manager licensed by CARC?',arts:[5],
+  req:{n:'Full-time aviation security manager licensed by CARC',a:'Art. 5(a)(3)',sev:'critical',fix:'Hire or appoint a full-time aviation security manager/supervisor and get them licensed by CARC.'},
+  opts:[Y('Yes, licensed and full-time'),P('Appointed, licence pending'),N()]},
+ {id:'staff',sec:'security',show:isCo,t:'Are all staff of good conduct, with no felony or dishonourable convictions?',h:'They must also meet the disqualification criteria of the National Civil Aviation Security Programme.',arts:[5],
+  req:{n:'Staff good-conduct and security-programme criteria',a:'Art. 5(a)(4)',sev:'critical',fix:'Collect a non-conviction certificate for every staff member and screen them against the National Civil Aviation Security Programme criteria.'},
+  opts:[Y('Yes, all staff checked'),P('Checks under way'),N('Someone does not qualify')]},
+
+ {id:'cover',sec:'cover',show:isCo,t:'How will you give CARC financial cover?',h:'The committee sets the amount based on the type and size of your activity.',arts:[5],
+  opts:[{v:'bank',l:'A bank guarantee in favour of CARC',ic:'🏦',s:'met'},{v:'ins',l:'Insurance from a national insurer licensed by the Central Bank of Jordan',ic:'🛡️',s:'met'},{v:'none',l:'Neither yet',ic:'❌',s:'unmet'}],
+  req:{n:'Bank guarantee or insurance cover',a:'Art. 5(a)(2)',sev:'critical',fix:'Provide a bank guarantee to CARC, or insurance from a Jordanian insurer licensed by the Central Bank of Jordan.'}},
+ {id:'insTP',sec:'cover',show:a=>isCo(a)&&a.cover==='ins',t:'Does the policy include third-party liability cover?',h:'Mandatory: it covers damage or injury to other people caused by the drone.',arts:[5],
+  req:{n:'Third-party liability insurance',a:'Art. 5(a)(2) First',sev:'critical',fix:'Add third-party liability. It is the one mandatory cover.'},opts:[Y(),N()]},
+ {id:'insCrew',sec:'cover',show:a=>isCo(a)&&a.cover==='ins',t:'Does it also cover the operator and crew?',arts:[5],
+  req:{n:'Operator & crew insurance cover',a:'Art. 5(a)(2) First',sev:'major',fix:'Extend the policy to the remote pilot (operator) and crew during operations.'},opts:[Y(),N()]},
+ {id:'insDraft',sec:'cover',show:a=>isCo(a)&&a.cover==='ins',t:'Did CARC approve the draft policy in writing before you signed it?',h:'Signing with an insurer before CARC\'s prior written approval is prohibited.',arts:[5],
+  req:{n:'Prior written CARC approval of the draft policy',a:'Art. 5(a)(2) Second',sev:'major',fix:'Send the draft policy to CARC and sign only after its written approval.'},
+  opts:[Y('Yes, approved before signing'),P('Not signed yet, draft with CARC'),N('We signed first')]},
+ {id:'insFinal',sec:'cover',show:a=>isCo(a)&&a.cover==='ins',t:'Has the final policy been sent to CARC?',arts:[5],
+  req:{n:'Final insurance policy submitted to CARC',a:'Art. 5(a)(2) Third',sev:'minor',fix:'Send CARC the final policy issued by the approved insurer.'},opts:[Y(),P('Will send after signing'),N()]},
+ {id:'insHull',sec:'cover',show:a=>isCo(a)&&a.cover==='ins',t:'Hull cover for the drone itself?',h:'Optional. It does not affect compliance, but protects your asset.',arts:[5],
+  opts:[{v:'yes',l:'Yes, included',ic:'🛩️',s:'na'},{v:'no',l:'No (optional)',ic:'➖',s:'na'}]},
+
+ {id:'premises',sec:'setup',show:isCo,t:'Do you have an independent headquarters suitable for the work?',h:'It must match the technical approvals in Civil Aviation Regulations (JCAR) Parts 101 and 102.',arts:[5],
+  req:{n:'Independent, suitable headquarters (JCAR Parts 101 & 102)',a:'Art. 5(a)(5)',sev:'major',fix:'Set up an independent office or hangar that meets the JCAR Part 101/102 technical approvals.'},opts:[Y(),P('Being prepared'),N()]},
+ {id:'undertaking',sec:'setup',show:isCo,t:'Have you signed CARC\'s written undertaking?',h:'You commit to health, administrative, security and environmental laws and to public safety.',arts:[5],
+  req:{n:'Written compliance undertaking',a:'Art. 5(a)(6)',sev:'major',fix:'Sign and submit the written undertaking to CARC.'},opts:[Y(),N('Not yet')]},
+
+ {id:'import',sec:'aircraft',show:isCo,t:'Will you import drones, spare parts or accessories?',arts:[5,6],
+  opts:[{v:'yes',l:'Yes, we are importing',ic:'🚢',s:'na'},{v:'no',l:'No, our drones are already approved and in Jordan',ic:'🏠',s:'na'}]},
+ {id:'preimport',sec:'aircraft',show:a=>isCo(a)&&a.import==='yes',t:'Did you get CARC and committee approvals before importing?',arts:[5],
+  req:{n:'Approvals before importing drones and parts',a:'Art. 5(a)(7)',sev:'critical',fix:'Get the committee\'s technical approval before shipping anything; otherwise customs can seize it (Art. 6).'},opts:[Y(),P('Applied, waiting'),N('Shipment already sent')]},
+ {id:'category',sec:'aircraft',show:a=>isCo(a)&&a.import==='yes',t:'Is the drone category set and documented in your application?',h:'Full specifications and category documents are attached before import.',arts:[5],
+  req:{n:'Drone category and specs documented before import',a:'Art. 5(b)',sev:'major',fix:'Attach full specifications, model, mass and category documents to the licence application.'},opts:[Y(),N()]},
+ {id:'customs',sec:'aircraft',show:a=>isCo(a)&&a.import==='yes',t:'Is your customs file ready?',h:'The CARC operator licence, the import licence, the certificate of origin and the invoice.',arts:[6],
+  req:{n:'Customs file: CARC licence, import licence, origin, invoice',a:'Art. 6(b)(1)-(2)',sev:'major',fix:'Prepare all four documents before the drones reach the border.'},opts:[Y('All four ready'),P('Some missing'),N()]},
+ {id:'parts',sec:'aircraft',show:a=>isCo(a)&&a.import==='yes',t:'Has CARC approved every spare part and accessory against the approved specs?',arts:[6],
+  req:{n:'CARC approval for parts & accessories',a:'Art. 6(b)(3)',sev:'minor',fix:'List each part and accessory and get CARC\'s confirmation that it matches the approved specs.'},opts:[Y(),P('Partly'),N()]},
+ {id:'rid',sec:'aircraft',show:a=>isCo(a)||a.entity==='foreign',t:'Is every drone fitted with Remote ID and geofencing, or linked to UTM?',h:'The UTM must be the one approved by the Royal Jordanian Air Force and CARC, so authorities can track every flight.',arts:[5],
+  req:{n:'Electronic ID + geofencing, or UTM integration',a:'Art. 5(c)',sev:'critical',fix:'Enable Remote ID and geofencing firmware, or integrate with the approved UTM.'},opts:[Y('Yes, on every drone'),P('Some drones only'),N()]},
+ {id:'regmark',sec:'aircraft',show:isCo,t:'Is the registration number displayed on each drone?',arts:[5],
+  req:{n:'Registration number marked on each drone',a:'Art. 5(d)',sev:'major',fix:'Mark the CARC registration number clearly on every drone.'},opts:[Y(),N()]},
+
+ {id:'tmpComm',sec:'temp',show:a=>a.entity==='foreign',t:'Has the committee approved temporary entry of your drone?',arts:[6],
+  req:{n:'Committee approval for temporary entry',a:'Art. 6(d)',sev:'critical',fix:'Apply to CARC for temporary entry. The committee must approve before arrival.'},opts:[Y(),P('Applied, waiting'),N()]},
+ {id:'tmpBorder',sec:'temp',show:a=>a.entity==='foreign',t:'Is it arranged for an official to receive the drone at the border?',h:'A representative of the Military Media Directorate or the Public Security Directorate.',arts:[6],
+  req:{n:'Drone received at the border by the Military Media Directorate or the Public Security Directorate',a:'Art. 6(d)',sev:'critical',fix:'Coordinate the handover at the border crossing with the Military Media Directorate or the Public Security Directorate.'},opts:[Y(),N()]},
+ {id:'tmpStore',sec:'temp',show:a=>a.entity==='foreign',t:'Will the drone be kept in the designated warehouses between shoots?',arts:[6],
+  req:{n:'Storage in designated warehouses',a:'Art. 6(d)',sev:'major',fix:'Agree storage in the designated warehouses; do not keep it in hotels or vehicles.'},opts:[Y(),N()]},
+ {id:'tmpExit',sec:'temp',show:a=>a.entity==='foreign',t:'Is supervised re-export planned for when filming ends?',arts:[6],
+  req:{n:'Supervised re-export after filming',a:'Art. 6(d)',sev:'major',fix:'Book the supervised exit with the receiving authority for your last shooting day.'},opts:[Y(),P('Not booked yet'),N()]},
+
+ {id:'mission',sec:'ops',show:operating,t:'Will you file the flight-missions form for every flight?',h:'The form is approved by the Royal Jordanian Air Force and CARC, and applies until UTM goes live. Then you follow UTM terms.',arts:[10],
+  req:{n:'Flight-missions form for each flight (until UTM)',a:'Art. 10(a)',sev:'critical',fix:'Submit the approved flight-missions form before every mission.'},opts:[Y('Yes, before every flight'),N('Not planned')]},
+ {id:'escort',sec:'ops',show:operating,t:'Have you signed an agreement for a security escort during missions?',h:'From the Military Media Directorate of the Jordan Armed Forces, or the Public Security Directorate.',arts:[10],
+  req:{n:'Security escort agreement for missions',a:'Art. 10(b)',sev:'critical',fix:'Sign the escort agreement and schedule an escort for each mission.'},opts:[Y(),P('Being arranged'),N()]},
+ {id:'sensitive',sec:'ops',show:operating,t:'Will you fly near sensitive sites?',h:'Footage must be reviewed if sensitive places are nearby.',arts:[10],
+  req:{n:'Footage review near sensitive sites',a:'Art. 10(b)',sev:'critical',fix:'Agree that the escort reviews recordings, or re-plan away from sensitive sites.'},
+  opts:[{v:'no',l:'No sensitive sites nearby',ic:'🏞️',s:'na'},{v:'yes',l:'Yes, and we accept footage review',ic:'🎞️',s:'met'},{v:'nor',l:'Yes, but we won\'t share footage',ic:'🚫',s:'unmet'}]},
+ {id:'limits',sec:'ops',show:operating,t:'Will flights stay within the approved area, altitude, route, times and purpose?',h:'Breaking any of these can get the licence suspended or cancelled.',arts:[7],
+  req:{n:'Stay within approved area, altitude, route, time & purpose',a:'Art. 7(a)(2)',sev:'critical',fix:'Set geofences and altitude limits to the approved envelope, and brief pilots before every flight.'},opts:[Y('Always'),N('Sometimes we may exceed them')]},
+ {id:'transport',sec:'ops',show:a=>isCo(a)||a.entity==='foreign',t:'Do you follow the committee\'s rules for transporting and storing drones?',arts:[10,3],
+  req:{n:'Transport & storage conditions',a:'Art. 10(c)',sev:'major',fix:'Get the committee\'s transport and storage conditions and write them into your procedures.'},opts:[Y(),P('Not sure what they are'),N()]},
+ {id:'safety',sec:'ops',show:operating,t:'Are public-safety measures in place?',h:'Keeping clear of crowds, people and property; safe take-off and landing zones.',arts:[10],
+  req:{n:'Public-safety conditions',a:'Art. 10(d)',sev:'major',fix:'Write a site-safety checklist: buffer zones, spotters, and emergency landing areas.'},opts:[Y(),N()]},
+
+ {id:'licensed',sec:'keep',show:isCo,t:'Do you already hold a CARC drone licence?',h:'CARC issues it after the committee recommends approval to the Chairman of the Board.',arts:[5],
+  opts:[{v:'yes',l:'Yes, we are licensed',ic:'🪪',s:'na'},{v:'no',l:'Not yet, this is a new application',ic:'📝',s:'na'}]},
+ {id:'renew',sec:'keep',show:a=>isCo(a)&&a.licensed==='yes',t:'Do you renew between 15 and 30 December each year?',h:'And update the licence holder\'s information.',arts:[5],
+  req:{n:'Annual renewal (15–30 December)',a:'Art. 5(e)',sev:'major',fix:'Put 15–30 December in the calendar and update company details with each renewal.'},opts:[Y(),N('We missed it')]},
+ {id:'active',sec:'keep',show:a=>isCo(a)&&a.licensed==='yes',t:'Have you practised the licensed activity in the last six months?',arts:[7],
+  req:{n:'Activity within six consecutive months',a:'Art. 7(a)(4)',sev:'major',fix:'Resume the activity, or send CARC an excuse; six idle months can lead to cancellation.'},opts:[Y(),N('Idle for 6+ months')]},
+ {id:'changes',sec:'keep',show:isCo,t:'Any change to the commercial register, ownership, or sale of the licence without the President\'s approval?',arts:[8],
+  req:{n:'No changes or transfer without approval',a:'Art. 8',sev:'critical',fix:'Freeze the change and request the President\'s approval through the committee.'},
+  opts:[{v:'no',l:'No, we ask for approval first',ic:'✅',s:'met'},{v:'yes',l:'Yes, we changed things without approval',ic:'❌',s:'unmet'}]},
+ {id:'inspect',sec:'keep',show:a=>isCo(a)||a.entity==='foreign',t:'Will you give CARC inspectors and the judicial police unrestricted access?',arts:[9],
+  req:{n:'Unrestricted access for inspectors',a:'Art. 9',sev:'major',fix:'Name a contact person and keep sites and records ready for inspection.'},opts:[Y(),N()]}
+];
+
+/* ============ STATE ============ */
+let A={}, path=[], cur=0, tmpMulti=[];
+const $=s=>document.querySelector(s);
+const visible=()=>Q.filter(q=>!q.show||q.show(A));
+
+function evalReqs(){
+  const out=[];
+  visible().forEach(q=>{
+    if(!q.req||A[q.id]===undefined)return;
+    const o=q.opts.find(o=>o.v===A[q.id]); if(!o||o.s==='na')return;
+    out.push({...q.req,s:o.s,q:q.id,ans:o.l});
+  });
+  if(A.entity==='co_unreg') out.unshift({n:'Register the company with the Ministry of Industry and Trade',a:'Art. 2',sev:'critical',fix:'Register the company or establishment first. Only registered entities can apply for a licence.',s:'unmet'});
+  if(A.entity==='ind') out.unshift({n:'Applicant must be a company or establishment registered with the Ministry of Industry and Trade',a:'Art. 2',sev:'critical',fix:'Operate through a licensed company, or register your own company and apply.',s:'unmet'});
+  if(A.entity==='co') out.unshift({n:'Applicant is a registered company or establishment',a:'Art. 2',sev:'critical',s:'met'});
+  if((A.purpose||[]).includes('other')) out.push({n:'Purpose not on the list needs the committee\'s decision',a:'Art. 4(b)(2)',sev:'minor',fix:'Describe the purpose in your application; the committee decides whether to approve it.',s:'pending'});
+  if(isCo(A)&&A.licensed==='no') out.push({n:'Licence to be issued by CARC after the committee\'s recommendation',a:'Art. 5(f)',sev:'minor',fix:'Submit the complete file electronically (Art. 12); CARC issues the licence after the committee recommends it.',s:'pending'});
+  return out;
+}
+function score(r){const t=r.length; if(!t)return null; const m=r.filter(x=>x.s==='met').length, p=r.filter(x=>x.s==='pending').length; return Math.round((m+p*.5)/t*100);}
+
+/* ============ NAV ============ */
+function start(){A={};cur=0;show('app');renderQ();}
+function goHome(){A={};show('home');window.scrollTo({top:0});}
+function show(w){
+  $('#hero').style.display=w==='home'?'':'none';
+  $('#profiles').style.display=w==='home'?'':'none';
+  $('#app').style.display=w==='app'?'grid':'none';
+  $('#result').style.display=w==='result'?'block':'none';
+}
+function renderSteps(){
+  const vis=visible(), q=vis[cur];
+  $('#steps').innerHTML=SECTIONS.map((s,i)=>{
+    const qs=vis.filter(x=>x.sec===s.id); let cls='';
+    if(!qs.length)cls='skip'; else if(q&&q.sec===s.id)cls='cur'; else if(qs.every(x=>A[x.id]!==undefined))cls='done';
+    return `<li class="${cls}"><span class="dot">${cls==='done'?'✓':i+1}</span>${s.n}</li>`}).join('');
+  const pct=Math.round(cur/vis.length*100); $('#pct').textContent=pct+'%'; $('#bar').style.width=pct+'%';
+}
+function renderLive(){
+  const r=evalReqs(), sc=score(r);
+  $('#lscore').textContent=sc===null?'—':sc+'%';
+  $('#lscore').style.color=sc===null?'':sc>=85?'var(--gr)':sc>=60?'var(--am)':'var(--rd)';
+  $('#cMet').textContent=r.filter(x=>x.s==='met').length;$('#cUn').textContent=r.filter(x=>x.s==='unmet').length;$('#cPe').textContent=r.filter(x=>x.s==='pending').length;
+  const radar=$('#radar'); radar.querySelectorAll('.blip').forEach(b=>b.remove());
+  r.forEach((x,i)=>{const b=document.createElement('i');b.className='blip';const ang=i*2.4,rad=25+(i*13)%55;b.style.left=(85+Math.cos(ang)*rad-4)+'px';b.style.top=(85+Math.sin(ang)*rad-4)+'px';b.style.background=x.s==='met'?'var(--gr)':x.s==='unmet'?'var(--rd)':'var(--vi)';b.style.boxShadow='0 0 8px '+b.style.background;radar.appendChild(b);});
+  $('#feed').innerHTML=r.slice().reverse().slice(0,8).map(x=>`<div><span>${x.s==='met'?'🟢':x.s==='unmet'?'🔴':'🟣'}</span><span>${x.n} <b style="color:#c9b8ff">${x.a}</b></span></div>`).join('');
+}
+function renderQ(){
+  const vis=visible(); if(cur>=vis.length){return finish();}
+  const q=vis[cur], sec=SECTIONS.find(s=>s.id===q.sec);
+  tmpMulti=q.multi?(A[q.id]||[]).slice():[];
+  $('#qcard').innerHTML=`<div class="fade" style="display:flex;flex-direction:column;flex:1">
+   <div class="qhead"><span class="sec">${sec.n}</span> · Question ${cur+1} of ${vis.length}</div>
+   <div class="qtitle">${q.t}</div>${q.h?`<div class="qhelp">${q.h}</div>`:''}
+   <div class="chips">${q.arts.map(n=>`<button class="art" onclick="openArt(${n})">📜 Art. ${n} · ${ART[n].t}</button>`).join('')}</div>
+   <div class="opts ${q.multi?'mgrid':''}">${q.opts.map(o=>`<button class="opt ${q.multi?'multi':''} ${(q.multi?tmpMulti.includes(o.v):A[q.id]===o.v)?'sel':''}" data-v="${o.v}" onclick="pick('${q.id}','${o.v}',this)">${q.multi?'<span class="box">✓</span>':''}<span class="ic">${o.ic||''}</span><span>${o.l}${o.sub?`<small>${o.sub}</small>`:''}</span></button>`).join('')}</div>
+   <div class="qnav"><button class="btn" onclick="back()" ${cur===0?'style="visibility:hidden"':''}>← Back</button><span style="flex:1"></span>${q.multi?`<button class="btn pri" id="mnext" onclick="multiNext('${q.id}')" ${tmpMulti.length?'':'disabled style="opacity:.5"'}>Continue →</button>`:''}</div></div>`;
+  renderSteps();renderLive();
+}
+function pick(id,v,el){
+  const q=Q.find(x=>x.id===id);
+  if(q.multi){const i=tmpMulti.indexOf(v); i>=0?tmpMulti.splice(i,1):tmpMulti.push(v); el.classList.toggle('sel'); const b=$('#mnext'); b.disabled=!tmpMulti.length; b.style.opacity=tmpMulti.length?1:.5; return;}
+  A[id]=v; el.classList.add('sel');
+  if(id==='entity'&&(v==='ind'||v==='gov')){setTimeout(finish,250);return;}
+  setTimeout(()=>{cur++;renderQ();},230);
+}
+function multiNext(id){A[id]=tmpMulti.slice();cur++;renderQ();}
+function back(){if(cur>0){cur--;renderQ();}}
+
+/* ============ RESULT ============ */
+function finish(){
+  show('result'); window.scrollTo({top:0,behavior:'smooth'});
+  const r=evalReqs(), sc=score(r);
+  let st,col,stamp,sub,ent;
+  const entL={co:'Registered company',co_unreg:'Unregistered company',ind:'Individual',foreign:'Foreign crew (temporary entry)',gov:'Exempt public body'};
+  ent=entL[A.entity];
+  if(A.entity==='ind'){
+    st='Not licensable as an individual';col='var(--rd)';stamp='GROUNDED';
+    sub='Under Art. 2, only a company or establishment registered with the Ministry of Industry and Trade can apply for a drone licence. Flying without one risks seizure of the drone (Art. 6(a)(2)) and penalties under the Civil Aviation Law (Art. 11).';
+  }else if(A.entity==='gov'){
+    st='Exempt from these instructions';col='var(--cy)';stamp='EXEMPT';
+    sub='Art. 13 exempts the Jordan Armed Forces, the security agencies, and the schools, institutes and companies they wholly own. You must still follow the technical and operational rules and air rules for drones in controlled airspace.';
+  }else{
+    const crit=r.some(x=>x.s==='unmet'&&x.sev==='critical'), anyGap=r.some(x=>x.s!=='met');
+    if(crit){st='Grounded: critical gaps';col='var(--rd)';stamp='GROUNDED';sub='At least one critical requirement is unmet. You cannot legally operate until it is fixed. Follow the roadmap below.';}
+    else if(anyGap){st='Cleared with conditions';col='var(--am)';stamp='CONDITIONAL';sub='No critical blockers, but some requirements are pending or partly met. Close them before your next mission.';}
+    else{st='Cleared for operation';col='var(--gr)';stamp='CLEARED';sub='Every requirement SkyCheck checked is met. Keep renewing (15–30 December) and keep filing a mission form for every flight.';}
+  }
+  const gaps=r.filter(x=>x.s!=='met').sort((a,b)=>{const o={critical:0,major:1,minor:2};return (a.s==='pending')-(b.s==='pending')||o[a.sev]-o[b.sev]});
+  const mets=r.filter(x=>x.s==='met');
+  const ref='JO-'+Math.random().toString(36).slice(2,7).toUpperCase();
+  const date=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  const purp=(A.purpose||[]).map(p=>Q.find(q=>q.id==='purpose').opts.find(o=>o.v===p).l).join(', ')||(A.entity==='foreign'?'Filming (temporary entry)':'—');
+  const scv=sc===null?(A.entity==='gov'?'—':'0'):sc;
+  const C=2*Math.PI*62, off=C*(1-(sc||0)/100);
+  let extra='';
+  if(A.entity==='ind'){
+    extra=`<div class="rsec panel"><h3>🧭 Your legal options</h3><ol class="road">
+     <li>Fly with a licensed company<span>Work as a pilot for a CARC-licensed operator, which carries the security approvals and insurance (Art. 4, 5).</span></li>
+     <li>Set up your own company<span>Register with the Ministry of Industry and Trade (Art. 2), then run SkyCheck again as a company.</span></li>
+     <li>Don't bring or buy a drone without approval<span>Customs and security agencies can seize drones used outside the rules, including for individual use (Art. 6(a)).</span></li></ol></div>`;
+  }else if(A.entity==='gov'){
+    extra=`<div class="rsec panel"><h3>🧭 What still applies</h3><ol class="road"><li>Technical & operational instructions<span>Art. 13, last part</span></li><li>Air rules for flying in controlled airspace<span>Art. 13, last part</span></li><li>Air navigation rules for drones<span>Coordinate with the Royal Jordanian Air Force and CARC</span></li></ol></div>`;
+  }
+  $('#result').innerHTML=`
+  <div class="pass fade">
+    <div class="main">
+      <div class="ptop"><span>✈ Flight clearance card</span><span>${ref}</span></div>
+      <div class="pstatus" style="color:${col}">${st}</div>
+      <div class="psub">${sub}</div>
+      <div class="pfields">
+        <div><span>Applicant</span><b>${ent}</b></div>
+        <div><span>Purpose</span><b>${purp.length>60?purp.slice(0,58)+'…':purp}</b></div>
+        <div><span>Checked on</span><b>${date}</b></div>
+        <div><span>Requirements checked</span><b>${r.length}</b></div>
+        <div><span>Unmet / pending</span><b style="color:${gaps.length?'var(--rd)':'var(--gr)'}">${r.filter(x=>x.s==='unmet').length} / ${r.filter(x=>x.s==='pending').length}</b></div>
+        <div><span>Authority</span><b>CARC · Jordan</b></div>
+      </div>
+      <div class="stamp" style="color:${col}">${stamp}</div>
+    </div>
+    <div class="stub">
+      <div class="ptop"><span>Readiness</span></div>
+      <div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" stroke="#22335f" stroke-width="12" fill="none"/><circle cx="75" cy="75" r="62" stroke="${col}" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" id="ringc"/></svg><b style="color:${col}">${scv}${sc===null?'':'%'}</b></div>
+      <div style="font-size:12.5px;color:var(--mut);text-align:center">Met = 1 · Pending = ½ · Unmet = 0</div>
+      <div class="barcode"></div>
+    </div>
+  </div>
+  <div class="rgrid">
+    <div>
+      ${extra}
+      ${gaps.length?`<div class="rsec panel" style="margin-top:${extra?'18px':'0'}"><h3>🚧 What's blocking you <span class="sev critical">${gaps.filter(g=>g.s==='unmet').length} unmet</span></h3>
+        ${gaps.map(g=>`<div class="item ${g.s==='pending'?'pending':g.sev}"><div style="font-size:20px">${g.s==='pending'?'⏳':g.sev==='critical'?'⛔':g.sev==='major'?'⚠️':'🔹'}</div><div><div class="t">${g.n}<span class="sev ${g.s==='pending'?'pending':g.sev}">${g.s==='pending'?'pending':g.sev}</span></div><div class="f">📜 <b>${g.a}</b> · Fix: ${g.fix}</div></div></div>`).join('')}</div>`:''}
+      ${!gaps.length&&!extra?`<div class="rsec panel"><h3>🎉 No gaps found</h3><p class="met">Every requirement you answered is met. Keep your evidence ready for CARC inspectors (Art. 9).</p></div>`:''}
+    </div>
+    <div>
+      ${gaps.length?`<div class="rsec panel"><h3>🗺️ Roadmap to cleared</h3><ol class="road">${gaps.slice(0,8).map(g=>`<li>${g.n}<span>${g.a}</span></li>`).join('')}<li>Licence issued / renewed<span>Art. 5(e)-(f) · renew 15–30 December</span></li></ol></div>`:''}
+      ${mets.length?`<div class="rsec panel" style="margin-top:${gaps.length?'18px':'0'}"><h3>✅ Already met <span class="sev minor">${mets.length}</span></h3><details ${gaps.length?'':'open'}><summary>Show the list</summary><div class="met">${mets.map(m=>`<div><b>✓</b> ${m.n} · <span style="color:#c9b8ff">${m.a}</span></div>`).join('')}</div></details></div>`:''}
+    </div>
+  </div>
+  <div class="ractions">
+    <button class="btn pri" onclick="window.print()">🖨️ Print / save as PDF</button>
+    <button class="btn" onclick="copySum()">📋 Copy summary</button>
+    <button class="btn" onclick="editAnswers()">✏️ Edit answers</button>
+    <button class="btn" onclick="goHome()">🔁 New check</button>
+  </div>`;
+  requestAnimationFrame(()=>setTimeout(()=>{const c=$('#ringc'); if(c){c.style.transition='stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)';c.style.strokeDashoffset=off;}},60));
+  window._sum=`SkyCheck Jordan — ${st}\nApplicant: ${ent}\nReadiness: ${scv}${sc===null?'':'%'}\n`+gaps.map(g=>`- [${g.s==='pending'?'PENDING':g.sev.toUpperCase()}] ${g.n} (${g.a})`).join('\n');
+}
+function editAnswers(){cur=0;show('app');renderQ();}
+function copySum(){navigator.clipboard?.writeText(window._sum).then(()=>toast('Summary copied ✓')).catch(()=>toast('Copy not allowed here'));}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+
+/* ============ DRAWER ============ */
+function openArt(n){
+  const d=$('#drawer');
+  if(n==='all'){
+    d.innerHTML=`<button class="btn" onclick="closeArt()">✕ Close</button><h2>📜 The 13 articles at a glance</h2><p class="en" style="color:var(--mut)">CARC Instructions for Unmanned Aircraft (2025). Click any article for its details.</p>`+
+      Object.entries(ART).map(([k,v])=>`<button class="opt" style="width:100%;margin-top:8px" onclick="openArt(${k})"><span class="ic" style="font-size:15px;font-weight:800;color:#c9b8ff">${k}</span><span>${v.t}</span></button>`).join('');
+  }else{
+    const a=ART[n];
+    d.innerHTML=`<button class="btn" onclick="closeArt()">✕ Close</button> <button class="btn" onclick="openArt('all')">All articles</button>
+     <div style="margin-top:18px" class="tag">Article ${n}</div><h2>${a.t}</h2>
+     <ul class="en">${a.en.map(x=>`<li>${x}</li>`).join('')}</ul>
+     <div class="ar"><b>ملخص المادة (${n}) بالعربية</b><br>${a.ar}</div>
+     <p style="font-size:12px;color:var(--mut);margin-top:14px">Summarised from the official CARC PDF. <a href="https://carc.gov.jo/sites/default/files/2025-03/altlymat-alkhast-baltayrat-almsyrt-lsnt-2025_1.pdf" target="_blank" rel="noopener">Open the source ↗</a></p>`;
+  }
+  d.classList.add('open');$('#scrim').style.display='block';
+}
+function closeArt(){$('#drawer').classList.remove('open');$('#scrim').style.display='none';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeArt();});
+
+/* ============ PRESETS ============ */
+const PRE={
+ studio:{entity:'co',foreignOwn:'no',purpose:['film','ads','tour'],secappr:'yes',secmgr:'yes',staff:'yes',cover:'ins',insTP:'yes',insCrew:'yes',insDraft:'yes',insFinal:'yes',insHull:'yes',premises:'yes',undertaking:'yes',import:'no',rid:'yes',regmark:'yes',mission:'yes',escort:'yes',sensitive:'yes',limits:'yes',transport:'yes',safety:'yes',licensed:'yes',renew:'yes',active:'yes',changes:'no',inspect:'yes'},
+ delivery:{entity:'co',foreignOwn:'yes',partner:'pend',purpose:['deliv','map'],rjgc:'pend',secappr:'pend',secmgr:'no',staff:'yes',cover:'ins',insTP:'yes',insCrew:'no',insDraft:'no',insFinal:'pend',insHull:'no',premises:'yes',undertaking:'yes',import:'yes',preimport:'pend',category:'yes',customs:'pend',parts:'pend',rid:'no',regmark:'no',mission:'yes',escort:'pend',sensitive:'no',limits:'yes',transport:'pend',safety:'yes',licensed:'no',changes:'no',inspect:'yes'},
+ hobby:{entity:'ind'},
+ foreign:{entity:'foreign',tmpComm:'yes',tmpBorder:'yes',tmpStore:'yes',tmpExit:'pend',rid:'yes',mission:'yes',escort:'pend',sensitive:'yes',limits:'yes',transport:'yes',safety:'yes',inspect:'yes'}
+};
+function preset(k){A=JSON.parse(JSON.stringify(PRE[k]));toast('Profile loaded, generating clearance…');setTimeout(finish,500);}
+</script>
+</body>
+</html>
